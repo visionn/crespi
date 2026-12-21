@@ -1,4 +1,0 @@
-- repo: https://github.com/visionn/crespi
-  hooks:
-    - id: prettier
-    - files: '*.js'

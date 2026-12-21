@@ -1,0 +1,113 @@
+.container {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  max-height: 100%;
+  background-color: #fcfaf6;
+  background-image:
+    radial-gradient(circle at 12% 10%, rgba(251, 218, 97, 0.14), transparent 42%),
+    radial-gradient(circle at 88% 88%, rgba(255, 90, 205, 0.1), transparent 45%),
+    radial-gradient(rgba(31, 41, 55, 0.06) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 24px 24px;
+  visibility: hidden;
+  opacity: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  transition: opacity 0.25s ease, visibility 0.25s ease;
+}
+
+.open {
+  visibility: visible;
+  opacity: 1;
+}
+
+.closed {
+  pointer-events: none;
+}
+
+.top {
+  visibility: inherit;
+  top: 0;
+  left: 0;
+  right: 0;
+  position: fixed;
+  z-index: 12;
+  pointer-events: none;
+}
+
+.closeButton {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.1rem;
+  height: 3.1rem;
+  color: #1f2937;
+  top: 1.25rem;
+  right: 1.5rem;
+  font-weight: 400;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  outline: none;
+  border-radius: 50%;
+  font-size: 1.75rem;
+  line-height: 1;
+  padding: 0;
+  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.14);
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  cursor: pointer;
+  pointer-events: auto;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.closeButton:hover {
+  transform: translateY(-2px) scale(1.04);
+  background: #ffffff;
+  box-shadow: 0 14px 30px rgba(15, 23, 42, 0.18);
+}
+
+.closeButton:active {
+  transform: scale(0.95);
+}
+
+.title {
+  padding: 2rem 1rem 0.75rem;
+  margin: 0;
+  text-align: center;
+  color: #1f2937;
+  font-size: clamp(2rem, 5vw, 2.75rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.padded {
+  padding: 0 1.25rem 3.5rem;
+  color: #374151;
+}
+
+.body {
+  font-size: 1.125rem;
+  max-width: 48rem;
+  line-height: 1.72;
+  color: #374151;
+  margin: 0 auto;
+}
+
+.body p {
+  margin: 1.25rem 0;
+}
+
+.body strong {
+  color: #111827;
+}
+
+.skeleton {
+  max-width: 48rem;
+  margin: 5rem auto;
+  padding: 1rem;
+  height: 12rem;
+  border-radius: 1.5rem;
+  background: linear-gradient(90deg, #f3f4f6 25%, #e5e7eb 50%, #f3f4f6 75%);
+}

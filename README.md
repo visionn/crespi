@@ -1,23 +1,28 @@
 # crespi
 
-With the exponential growth of new technologies, the real world is
+With the rapid growth of new technologies, the real world is increasingly moving online: from the local cafe to the barber shop, almost everything has a webpage.
 
-experiencing a strong virtualization: from the cafeteria to the barber’s
+We set out to imagine what the internet of the future could feel like, starting from the look of an ordinary website and turning it into something closer to reality. Here is how we built it.
 
-shop, everything has a webpage.
+## Installation and Usage
 
+```bash
+git clone https://github.com/visionn/crespi
+cd crespi
+bun install
+bun run dev
+```
 
+Available scripts:
 
-We have tried to imagine how the internet of the future will likely be,
-
-starting from the look of a normal website to build something new,
-
-closer to reality. Here is how we tried.
-
-
+- `bun run dev` - Start the local development server
+- `bun run build` - Build the production bundle into `dist/`
+- `bun run preview` - Preview the production build locally
+- `bun run lint` - Check source files with ESLint
 
 ## Contents
 
+* [Installation and Usage](#installation-and-usage)
 * [Overview](#overview)
 * [Support](#support)
 * [Design](#design)
@@ -26,302 +31,99 @@ closer to reality. Here is how we tried.
   + [Dependencies](#dependencies)
 * [Development cycle](#development-cycle)
 * [Our mission is to make the world part of the web](#our-mission-is-to-make-the-world-part-of-the-web)
-* [Join the team](#Join-the-team)
+* [Join the team](#join-the-team)
 
 ## Overview
 
-<p align="center" height="50%" width="100%">
+<p align="center">
+  <img src="src/assets/README.gif" alt="crespi preview" width="50%" />
+</p>
 
-  <img src="src/assets/README.gif">
+This project was created to build a website that uses a third dimension for a more realistic feel.
 
-The project was aimed at producing a site that uses the third dimension
+When you open the site, you will see interactive 3D models representing the main monuments of the workers' village of Crespi d'Adda.
 
-to create a realistic effect.
+Hovering or tapping on a model brings up a card at the bottom of the screen showing the monument's name and a short description.
 
+Clicking that card opens a dedicated page with 360-degree photos and historical information about the monument.
 
+In the top-right corner, you will find a button where you can learn more about the project.
 
-Opening the site, we will find three-dimensional models on the screen
+## Support
 
-that represent the main monuments of the workers' village of Crespi
+Development started in October 2018. Right from the beginning, our goal was to make a free application that could run on any device. For that, nothing beats the web.
 
-d’Adda.
-
-
-
-Moving the mouse or a finger over the models, a container will appear at
-
-the bottom of the screen, above which is written the name of the
-
-monument plus a short description.
-
-
-
-Clicking on the container, shows a page with 360° photos and some
-
-information about the monument.
-
-
-
-In the top right corner, there is a button with the icon "?". Here, you
-
-can find some information about the project.
-
-
-
- ## Support
-
-The development of the application started in October 2018. From the
-
-outset, we have been decided to produce a free application that could
-
-run on any device. And for this purpose, what could be better than the
-
-web?
-
-
-
-Infact, unlike classic applications (eg PowerPoint for Windows),
-
-websites work the same way, on any device, directly from the browser,
-
-without requiring the installation of additional content.
-
-
+Unlike traditional desktop software (such as PowerPoint for Windows), websites work directly in the browser on any device, without needing to install anything extra.
 
 ## Design
 
-To build a modern application has been one of the project goals.
+Building a modern application was one of our main goals.
 
+Inspired by the rounded corners of modern mobile devices, the site features circular buttons and soft-edged cards, paired with a clean white background for a light visual experience.
 
+We also paid close attention to an often overlooked detail on the web: typography.
 
-Inspired by the rounded frames of the new mobile devices, the site has
-
-circular buttons and text boxes without edges; the design of the site
-
-uses a white background, to provide a visually light user experience.
-
-
-
-It was thought to enhance a fundamental, often overlooked, feature of
-
-today's sites: typography.
-
-
-
-The choice of the character fell on the sans serif interface Helvetica
-
-Neue. Iconic and widely used in the web, Helvetica is a font with modern
-
-lines, a feature that makes it easily readable and adaptable to any
-
-situation.
-
-
+We chose the sans-serif typeface Helvetica Neue. Iconic and widely used online, Helvetica brings clean, modern lines that stay easy to read in any context.
 
 ## Technologies
 
-The strength of the project are the technologies used. We have selected
+A major strength of the project lies in the technologies behind it, chosen to deliver a fast, modern experience.
 
-among the most modern and fast, to produce a latest generation product.
-
-
-
-Here is a brief description of how dependencies work.
-
-
+Here is a quick look at how the pieces fit together.
 
 ### Development dependencies
 
-\-  Git and Github: version control system.
-
-\-  Node.js: package manager and code executor on the local platform;
-
-\-  Webpack;
-
-\-  Eslint: validates the correct code formatting;
-
-\-  Babel: translates the developed code into a version supported by all
-
-  devices;
-
-\-  Prettier: format the code before saving;
-
-\-  Travis CI: continuous integration system;
-
-
+- Git and GitHub: version control system
+- Bun: package manager and JavaScript runtime
+- Vite: fast development server and production bundler
+- ESLint: validates code quality and formatting
 
 ### Dependencies
 
-\-  React;
-
-\-  Redux;
-
-\-  Three.js;
-
-\-  Styled-Components;
-
-
+- React: UI library
+- Three.js: 3D WebGL rendering engine
 
 ## Development cycle
 
-The tools that stood out in the development process were certainly the
-
-version control system (Git and Github) and the continuous integration
-
-system (Travis CI).
-
-
+Throughout the project, Git and GitHub stood out as essential tools for coordinating work and keeping track of changes.
 
 ### Git
 
-Git has permitted to keep us track of the code development along the
-
-project course.
-
-
-
-### Travis CI
-
-This tool has the role of executing the code in a remote machine in
-
-order to verify the correct code behavior.
-
-
+Git allowed us to track every step of development across the team.
 
 ### Dependencies
 
-#### Node
-
-Dependency management was entrusted to Node.js which, in addition to
-
-downloading and managing development dependencies, was responsible for
-
-executing the code.
-
-
-
-#### Webpack
-
-The project, during the development phase, is compressed by Webpack:
-
-this component compacts the contents of the project files, to create a
-
-single file.
-
-
-
-#### Babel
-
-To meet the needs of each browser, Babel.js was used to compile the
-
-code; in fact, Babel carries out a fundamental task in the development
-
-of React: without it, it would not be possible to read the syntax of the
-
-Jsx tags.
-
-
-
 #### React
 
-The entire project is based on React, the framework used to write Html,
-
-in javascript files. Besides the possibility of interacting with the
-
-Html coding, using the logical constructs of a programming language,
-
-React allows to build the entire project on a single page (unlike normal
-
-sites), this speeds up the application behavior, as the content to be
-
-displayed is dynamically loaded based on the request provided by the
-
-user.
-
-
+The application is built with React, which lets us compose HTML-like UI using JavaScript. By running as a single-page application, React dynamically renders only the requested content instead of reloading whole pages, keeping the experience fast and responsive.
 
 #### Three.js
 
-At a higher level, you can find Three.js, a webgl based library, api
-
-that allows you to interact with browser graphics.
-
-
-
-The role of this component is to provide and manage the visualization of
-
-three-dimensional models.
-
-
+Three.js is a WebGL-based library for rendering 3D graphics directly in the browser. It powers both the interactive 3D village scene and the 360-degree monument views.
 
 ## Our mission is to make the world part of the web
 
-Working on the development of the application made it possible to learn
+Working on this project gave us the chance to learn new technologies and adopt workflows beyond the classroom, from reading documentation online to collaborating with the developer community.
 
-new technologies by providing new tools and points of view farther from
+Still, learning programming tools was not our only goal.
 
-the school environment: alike as the search for online documentation and
+Projects like this bring out teamwork, individual creativity, and an entrepreneurial spirit.
 
-the importance of community support (eg Medium, Stackoverflow).
+Reaching the final result required coordinating across different groups, including photographers, videographers, 3D modelers, and writers.
 
+Choosing the right tools and learning how to apply them pushed us to work together and solve real problems along the way.
 
+Everything was guided by the idea of inviting younger generations into a two-way experience that feels closer to exploring a real place than browsing a static webpage.
 
-Nevertheless, learning programming topics was not the ultimate goal of
+Making the world part of the web is the core idea behind this project.
 
-the project.
-
-
-
-Infact, projects like this are where the entrepreneurial attitudes of
-
-the individual emerge, to encourage individual creativity and to support
-
-the group.
-
-
-
-To bring the project to its final stage it was necessary to coordinate
-
-and interact with different groups (photos and videos, modellers, texts,
-
-to name a few).
-
-
-
-Finding the right technologies and being able to apply them has required
-
-the ability to select sources, in an environment full of information
-
-such as the internet.
-
-
-
-All this has been shaped by a vision aimed at offering a product
-
-destined to involve young generations, through a new and bilateral
-
-method, similar to the interaction with a real object, a missing
-
-sensation in today's Internet.
-
-
-
-Making the world part of the web is the leitmotiv of the project.
-
-
-
-We have ventured into this difficult but exciting adventure, to allow
-
-anyone the opportunity to visit, from the comfort of the home’s sofa, a
-
-UNESCO site of undoubted interest.
-
-
+We took on this challenge so anyone can explore a remarkable UNESCO World Heritage site right from the comfort of their sofa.
 
 ## Join the team
 
-```
+```bash
 git clone https://github.com/visionn/crespi
-yarn
-yarn start
+cd crespi
+bun install
+bun run dev
 ```

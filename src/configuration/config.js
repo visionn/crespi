@@ -1,3 +1,12 @@
+export const MONUMENT_ORDER = [
+  'centro',
+  'fabbrica',
+  'cimitero',
+  'case',
+  'chiesa',
+  'casaMedico',
+];
+
 export const config = {
   info: {
     text: {
@@ -11,7 +20,7 @@ export const config = {
       },
     },
   },
-  centro: '',
+  centro: null,
   fabbrica: {
     text: {
       ita: {
@@ -23,6 +32,11 @@ export const config = {
         subtitle: "Crespi's Factory",
       },
     },
+    topPhoto: '2',
+    sections: [
+      { type: 'body', file: '1' },
+      { type: 'photo360', file: '1' },
+    ],
   },
   cimitero: {
     text: {
@@ -35,6 +49,14 @@ export const config = {
         subtitle: "Crespi's Cemetery",
       },
     },
+    topPhoto: '3',
+    sections: [
+      { type: 'body', file: '1' },
+      { type: 'photo360', file: '1' },
+      { type: 'body', file: '2' },
+      { type: 'photo360', file: '2' },
+      { type: 'body', file: '3' },
+    ],
   },
   case: {
     text: {
@@ -43,10 +65,12 @@ export const config = {
         subtitle: 'Tocca per scoprire le case di Crespi',
       },
       eng: {
-        title: 'Factory',
-        subtitle: "Crespi's Factory",
+        title: 'Houses',
+        subtitle: "Crespi's Workers Houses",
       },
     },
+    topPhoto: '1',
+    sections: [{ type: 'body', file: '1' }],
   },
   chiesa: {
     text: {
@@ -55,10 +79,12 @@ export const config = {
         subtitle: 'Tocca per scoprire la chiesa di Crespi',
       },
       eng: {
-        title: 'Factory',
-        subtitle: "Crespi's Factory",
+        title: 'Church',
+        subtitle: "Crespi's Church",
       },
     },
+    topPhoto: '2',
+    sections: [{ type: 'body', file: '1' }, { type: 'photo360', file: '1' }],
   },
   casaMedico: {
     text: {
@@ -67,9 +93,11 @@ export const config = {
         subtitle: 'Tocca per scoprire la casa del medico',
       },
       eng: {
-        title: 'Factory',
-        subtitle: "Crespi's Factory",
+        title: "Doctor's House",
+        subtitle: "Crespi's Doctor's House",
       },
     },
+    topPhoto: null,
+    sections: [{ type: 'body', file: '1' }],
   },
 };

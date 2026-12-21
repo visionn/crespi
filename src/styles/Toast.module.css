@@ -1,0 +1,72 @@
+.toasty {
+  position: absolute;
+  z-index: 5;
+  border-radius: 1.35rem;
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.16),
+    0 2px 8px rgba(15, 23, 42, 0.06);
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(1.75rem) scale(0.98);
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: 1.15rem 1.75rem 1.25rem;
+  bottom: 1.5rem;
+  left: 1.25rem;
+  right: 1.25rem;
+  cursor: pointer;
+  pointer-events: none;
+  transition: opacity 0.28s ease, visibility 0.28s ease,
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+}
+
+.visible {
+  visibility: visible;
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+.visible:hover {
+  transform: translateY(-3px) scale(1.01);
+  box-shadow: 0 20px 48px rgba(15, 23, 42, 0.2);
+}
+
+.hidden {
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(1.75rem) scale(0.98);
+  pointer-events: none;
+}
+
+.title {
+  color: #1f2937;
+  text-align: center;
+  font-size: clamp(1.65rem, 4vw, 2.25rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin: 0 0 0.35rem;
+}
+
+.subtitle {
+  text-align: center;
+  color: #4b5563;
+  font-weight: 600;
+  font-style: italic;
+  font-size: 1rem;
+}
+
+.escHint {
+  margin-top: 0.75rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid rgba(15, 23, 42, 0.08);
+  text-align: center;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #6b7280;
+  letter-spacing: 0.01em;
+  animation: fadeIn 0.35s ease;
+}
