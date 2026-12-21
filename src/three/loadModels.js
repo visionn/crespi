@@ -31,7 +31,7 @@ export async function loadModels({ scene, signal, onModelLoaded, onAllLoaded }) 
     positions[id] = pos;
 
     return loader
-      .loadAsync(`/models/${id}.glb`)
+      .loadAsync(`${import.meta.env.BASE_URL}models/${id}.glb`)
       .then(gltf => {
         if (signal?.aborted) return;
 

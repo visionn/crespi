@@ -20,6 +20,10 @@ Available scripts:
 - `bun run preview` - Preview the production build locally
 - `bun run lint` - Check source files with ESLint
 
+## Deployment
+
+The GitHub Actions workflow deploys the site to [GitHub Pages](https://visionn.github.io/crespi/) when changes are pushed to `master`, or when run manually. In the repository settings, enable GitHub Pages with **GitHub Actions** as the build and deployment source.
+
 ## Contents
 
 * [Installation and Usage](#installation-and-usage)
