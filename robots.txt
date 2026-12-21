@@ -10,5 +10,6 @@ Crawl-delay: 2
 User-agent: *
 Allow: /
 Crawl-delay: 10
-Sitemap: https://crespi.world/map.xml
-Host: https://crespi.world
+
+Sitemap: https://visionn.github.io/crespi/map.xml
+Host: https://visionn.github.io/crespi
