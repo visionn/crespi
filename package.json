@@ -11,8 +11,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "lint": "eslint src",
-    "compress:models": "node scripts/compress-models.mjs",
-    "add-domain": "echo \"crespi.world\" > dist/CNAME"
+    "compress:models": "node scripts/compress-models.mjs"
   },
   "author": "defending1",
   "license": "Apache-2.0",

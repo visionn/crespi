@@ -20,6 +20,17 @@ Available scripts:
 - `bun run preview` - Preview the production build locally
 - `bun run lint` - Check source files with ESLint
 
+## Deployment
+
+The site is deployed to GitHub Pages via GitHub Actions (see `.github/workflows/deploy.yml`) at <https://visionn.github.io/crespi/>.
+
+Because GitHub Actions runners do not have Bun installed, the CI pipeline uses Node.js and npm instead:
+
+- `npm ci` installs dependencies from the committed `package-lock.json`
+- `npm run build` produces the static bundle in `dist/`, which is uploaded and deployed to Pages
+
+The Vite config sets `base: '/crespi/'` so all assets resolve correctly under the project subpath.
+
 ## Contents
 
 * [Installation and Usage](#installation-and-usage)

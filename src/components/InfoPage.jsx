@@ -61,12 +61,12 @@ export function InfoPage({ language }) {
         <div className={styles.slide}>
           <div className={styles.photoBody}>
             <div className={styles.slideTitle}>Inquadra il codice🤳 o vai su</div>
-            <div className={styles.crespiWorld}>crespi.world</div>
+            <div className={styles.crespiWorld}>visionn.github.io/crespi</div>
             <div className={styles.qr}>
               <img
                 className={styles.qrImage}
                 src={qrSvg}
-                alt="QR code per https://crespi.world"
+                alt="QR code per https://visionn.github.io/crespi"
                 loading="lazy"
               />
             </div>
