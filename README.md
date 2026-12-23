@@ -1,155 +1,100 @@
 # crespi
 
-With the rapid growth of new technologies, the real world is increasingly moving online: from the local cafe to the barber shop, almost everything has a webpage.
+An interactive 3D web experience of the UNESCO-listed workers' village of
+**Crespi d'Adda**. The site renders real-time 3D models of the village's
+monuments (factory, cemetery, houses, church, doctor's house) that can be
+explored, focused, and opened into dedicated pages with 360° photography and
+historical text.
 
-We set out to imagine what the internet of the future could feel like, starting from the look of an ordinary website and turning it into something closer to reality. Here is how we built it.
+## Stack
 
-## Installation and Usage
+- **React 18** + **Vite 6** — single-page application and bundler
+- **Three.js** — WebGL rendering for the village scene and 360° panoramas
+- **ESLint 9** — linting
+- **Bun** (local dev) / **npm** (CI) — package manager and runtime
+
+## Architecture
+
+### 3D village scene (`src/components/Scene.jsx`)
+
+- A single `THREE.WebGLRenderer` with `OrbitControls` renders the village.
+- Models are loaded as **GLB** via `GLTFLoader` + `MeshoptDecoder`
+  (`src/three/loadModels.js`), positioned on an orbit around the origin by
+  `src/configuration/config.js`.
+- Model picking uses a `Raycaster` on pointer-up (with a tap-distance threshold
+  to distinguish taps from drags).
+- Focusing a monument animates the camera along a spherical orbit
+  (`buildOrbitTransition`, cubic ease-in-out); exiting orbits back to the home
+  overview.
+- State is driven by a reducer (`src/context/AppContext.jsx`) that also keeps
+  the **URL hash** as the source of truth for routing (`#/monument`,
+  `#/monument/info`, `#/info`).
+
+### 360° photo spheres (`src/components/PhotoSphere.jsx`)
+
+- Inverted `SphereGeometry` (radius 20) textured with equirectangular JPGs,
+  lazy-initialised via `IntersectionObserver`.
+- Images are resolved through Vite's `import.meta.glob`, so they are hashed and
+  bundled.
+
+### Asset pipeline (`scripts/compress-models.mjs`)
+
+Source `.gltf` assets (expected under `src/assets/3d/`, not tracked in the repo)
+are optimised into `.glb` under `public/models/` using `@gltf-transform`:
+
+- `dedup`, `weld`, `flatten`, `join`, `prune`
+- `textureCompress` → WebP, resized to 1024px
+- `meshopt` compression (medium level)
+
+### Static SEO (`scripts/generate-seo-pages.mjs`, `scripts/seo-data.mjs`)
+
+The SPA renders all content client-side, so a non-JS crawler sees an empty page.
+After `vite build`, the script writes crawlable HTML into `dist/` for each
+monument (`/monumenti/<slug>/`) plus a `sitemap.xml`:
+
+- Full descriptive text, hero image, breadcrumbs and internal links
+- JSON-LD structured data (`TouristAttraction`, `BreadcrumbList`, `WebSite`,
+  `Organization`)
+- `canonical`, `hreflang` alternates, Open Graph and Twitter cards
+
+Metadata is the single source of truth in `scripts/seo-data.mjs`. An English
+mirror (`/en/`) is defined but currently disabled — re-enable it by restoring
+`['ita', 'eng']` in `generate-seo-pages.mjs`.
+
+## Commands
 
 ```bash
-git clone https://github.com/visionn/crespi
-cd crespi
 bun install
-bun run dev
+bun run dev          # start the Vite dev server
+bun run build        # vite build + generate static SEO pages into dist/
+bun run generate:seo # regenerate static pages and sitemap into dist/
+bun run preview      # preview the production build
+bun run lint         # ESLint on src/
+bun run compress:models # rebuild optimised .glb models from source .gltf
 ```
-
-Available scripts:
-
-- `bun run dev` - Start the local development server
-- `bun run build` - Build the production bundle into `dist/` and generate the static SEO pages
-- `bun run generate:seo` - Regenerate the static SEO pages and sitemap into `dist/`
-- `bun run preview` - Preview the production build locally
-- `bun run lint` - Check source files with ESLint
 
 ## Deployment
 
-The site is deployed to GitHub Pages via GitHub Actions (see `.github/workflows/deploy.yml`) at <https://visionn.github.io/crespi/>.
+Published to **GitHub Pages** at <https://visionn.github.io/crespi/> via
+`.github/workflows/deploy.yml`. The CI runner has no Bun, so it uses **Node 20 +
+npm** (`npm ci` → `npm run build`) and publishes `dist/` to the `gh-pages`
+branch.
 
-Because GitHub Actions runners do not have Bun installed, the CI pipeline uses Node.js and npm instead:
+`vite.config.js` sets `base: '/crespi/'` so assets resolve under the project
+subpath, and splits `three` into its own chunk via `manualChunks`.
 
-- `npm ci` installs dependencies from the committed `package-lock.json`
-- `npm run build` produces the static bundle in `dist/`, which is uploaded and deployed to Pages
+## Project structure
 
-The Vite config sets `base: '/crespi/'` so all assets resolve correctly under the project subpath.
-
-## Contents
-
-* [Installation and Usage](#installation-and-usage)
-* [Overview](#overview)
-* [Search engine optimization (SEO)](#search-engine-optimization-seo)
-* [Support](#support)
-* [Design](#design)
-* [Technologies](#technologies)
-  + [Development dependencies](#development-dependencies)
-  + [Dependencies](#dependencies)
-* [Development cycle](#development-cycle)
-* [Our mission is to make the world part of the web](#our-mission-is-to-make-the-world-part-of-the-web)
-* [Join the team](#join-the-team)
-
-## Overview
-
-<p align="center">
-  <img src="src/assets/README.gif" alt="crespi preview" width="50%" />
-</p>
-
-This project was created to build a website that uses a third dimension for a more realistic feel.
-
-When you open the site, you will see interactive 3D models representing the main monuments of the workers' village of Crespi d'Adda.
-
-Hovering or tapping on a model brings up a card at the bottom of the screen showing the monument's name and a short description.
-
-Clicking that card opens a dedicated page with 360-degree photos and historical information about the monument.
-
-In the top-right corner, you will find a button where you can learn more about the project.
-
-## Search engine optimization (SEO)
-
-The 3D experience renders all of its content in the browser, so a crawler that does not run JavaScript would see an almost empty page. To make the site findable for **"Crespi d'Adda"** searches in both Italian and English, the build publishes real, crawlable HTML pages:
-
-- **Static monument pages** under `/monumenti/<slug>/`. Each contains the full descriptive text, a hero photo, breadcrumbs, internal links and structured data (`TouristAttraction` + `BreadcrumbList`), so search engines can index them without executing JavaScript.
-- **Rich metadata** on every page: title, description, canonical, `hreflang` alternates, Open Graph, Twitter cards and JSON-LD (`WebSite`, `Organization`, `TouristAttraction`).
-- **A sitemap** (`sitemap.xml`) listing every indexable URL, plus a cleaned-up `robots.txt`.
-- **In-app monument navigation**: a bottom bar of monument buttons that opens each monument's document and updates the address bar hash (e.g. `#/fabbrica`), so the open document is shareable and survives a reload.
-
-The static pages are generated by `scripts/generate-seo-pages.mjs` (running after `vite build`), driven by the metadata in `scripts/seo-data.mjs`. Add a monument there and rebuild to publish its page. The home pages keep the immersive 3D app and expose keyword-rich text plus links to every monument as overlay content.
-
-> **Note:** An English mirror (`/en/`) is defined in `scripts/seo-data.mjs` and in the generation script, but it is currently disabled. Set the language lists back to `['ita', 'eng']` in `scripts/generate-seo-pages.mjs` and re-add the `en/index.html` entry to re-enable it.
-
-## Support
-
-Development started in October 2018. Right from the beginning, our goal was to make a free application that could run on any device. For that, nothing beats the web.
-
-Unlike traditional desktop software (such as PowerPoint for Windows), websites work directly in the browser on any device, without needing to install anything extra.
-
-## Design
-
-Building a modern application was one of our main goals.
-
-Inspired by the rounded corners of modern mobile devices, the site features circular buttons and soft-edged cards, paired with a clean white background for a light visual experience.
-
-We also paid close attention to an often overlooked detail on the web: typography.
-
-We chose the sans-serif typeface Helvetica Neue. Iconic and widely used online, Helvetica brings clean, modern lines that stay easy to read in any context.
-
-## Technologies
-
-A major strength of the project lies in the technologies behind it, chosen to deliver a fast, modern experience.
-
-Here is a quick look at how the pieces fit together.
-
-### Development dependencies
-
-- Git and GitHub: version control system
-- Bun: package manager and JavaScript runtime
-- Vite: fast development server and production bundler
-- ESLint: validates code quality and formatting
-
-### Dependencies
-
-- React: UI library
-- Three.js: 3D WebGL rendering engine
-
-## Development cycle
-
-Throughout the project, Git and GitHub stood out as essential tools for coordinating work and keeping track of changes.
-
-### Git
-
-Git allowed us to track every step of development across the team.
-
-### Dependencies
-
-#### React
-
-The application is built with React, which lets us compose HTML-like UI using JavaScript. By running as a single-page application, React dynamically renders only the requested content instead of reloading whole pages, keeping the experience fast and responsive.
-
-#### Three.js
-
-Three.js is a WebGL-based library for rendering 3D graphics directly in the browser. It powers both the interactive 3D village scene and the 360-degree monument views.
-
-## Our mission is to make the world part of the web
-
-Working on this project gave us the chance to learn new technologies and adopt workflows beyond the classroom, from reading documentation online to collaborating with the developer community.
-
-Still, learning programming tools was not our only goal.
-
-Projects like this bring out teamwork, individual creativity, and an entrepreneurial spirit.
-
-Reaching the final result required coordinating across different groups, including photographers, videographers, 3D modelers, and writers.
-
-Choosing the right tools and learning how to apply them pushed us to work together and solve real problems along the way.
-
-Everything was guided by the idea of inviting younger generations into a two-way experience that feels closer to exploring a real place than browsing a static webpage.
-
-Making the world part of the web is the core idea behind this project.
-
-We took on this challenge so anyone can explore a remarkable UNESCO World Heritage site right from the comfort of their sofa.
-
-## Join the team
-
-```bash
-git clone https://github.com/visionn/crespi
-cd crespi
-bun install
-bun run dev
+```
+src/
+  components/   React components (Scene, PhotoSphere, MonumentPage, ...)
+  configuration/config.js   Monument order, positions, localized copy
+  context/AppContext.jsx    State reducer + hash router
+  three/        GLTF loading and disposal utilities
+  assets/       Images, markdown text, README.gif
+scripts/
+  generate-seo-pages.mjs   Post-build static HTML + sitemap generator
+  seo-data.mjs             Central SEO metadata
+  compress-models.mjs      glTF → GLB optimisation pipeline
+public/models/  Optimised .glb models served at build time
 ```
