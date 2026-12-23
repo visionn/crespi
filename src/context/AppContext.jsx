@@ -32,8 +32,8 @@ function parseHash(hash) {
 const DEFAULT_CONTROLS = {
   maxPolarAngle: Math.PI / 2,
   minPolarAngle: Math.PI / 3,
-  minDistance: 19,
-  maxDistance: 24,
+  minDistance: 10,
+  maxDistance: 28,
   enablePan: false,
   enableDamping: true,
   dampingFactor: 0.08,

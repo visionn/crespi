@@ -15,13 +15,19 @@ const TAP_MAX_DISTANCE_PX = 6;
 // back a little so more of the village is visible around it.
 const HOME_POSITION = { x: 12.2, y: 6.8, z: -14.3 };
 
+// The home overview is an orbit around the village centre (origin) at the
+// distance/elevation of HOME_POSITION, so exiting a monument returns the camera
+// to the opening view and it rotates around the village again.
+const HOME_CENTER = new THREE.Vector3(0, 0, 0);
+const HOME_RADIUS = Math.hypot(HOME_POSITION.x, HOME_POSITION.y, HOME_POSITION.z);
+const HOME_PHI = Math.acos(HOME_POSITION.y / HOME_RADIUS);
+
 function easeInOutCubic(t) {
   return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 }
 
-// Position the camera on an orbit around a monument centre at a given radius,
-// elevation (phi) and azimuth (theta). Used to animate the smooth fly-in and
-// small initial spin when a monument is focused.
+// Position the camera on an orbit around a centre at a given radius, elevation
+// (phi) and azimuth (theta). Used to animate the smooth fly-in on focus.
 function setOrbitPosition(camera, center, radius, phi, theta) {
   const sinPhi = Math.sin(phi);
   camera.position.set(
@@ -30,6 +36,47 @@ function setOrbitPosition(camera, center, radius, phi, theta) {
     center.z + radius * sinPhi * Math.cos(theta),
   );
   camera.lookAt(center);
+}
+
+// Shortest signed angular difference from `from` to `to`, avoiding the ±π wrap.
+function shortestAngle(from, to) {
+  const diff = to - from;
+  return ((diff + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
+}
+
+// Build a smooth orbit transition. The camera interpolates from its current
+// spherical coordinates (around `center`) to a target orbit (radius/phi) while
+// sweeping through `deltaTheta`. If a start/end lookAt pair is given, the view
+// direction is lerped between them (used by the exit so it orbits around the
+// village while turning from the monument to the centre); otherwise the camera
+// keeps looking at `center` (used by the fly-in on focus).
+function buildOrbitTransition(
+  camera,
+  center,
+  targetRadius,
+  targetPhi,
+  deltaTheta,
+  duration,
+  startLookAt,
+  endLookAt,
+) {
+  const offset = new THREE.Vector3().subVectors(camera.position, center);
+  const spherical = new THREE.Spherical().setFromVector3(offset);
+  return {
+    type: 'orbit',
+    active: true,
+    start: performance.now(),
+    duration,
+    center,
+    radius: targetRadius,
+    phi: targetPhi,
+    startRadius: spherical.radius,
+    startPhi: spherical.phi,
+    startTheta: spherical.theta,
+    deltaTheta,
+    startLookAt: startLookAt || null,
+    endLookAt: endLookAt || null,
+  };
 }
 
 export function Scene() {
@@ -53,8 +100,9 @@ export function Scene() {
   const eggTimerRef = useRef(null);
   const isModalOpenRef = useRef(description.status);
   const loadingRef = useRef(loading);
-  const spinRef = useRef(null);
+  const transitionRef = useRef(null);
   const lastFocusRef = useRef(null);
+  const exitAnchorRef = useRef(null);
 
   const [easterEgg, setEasterEgg] = useState(false);
 
@@ -125,20 +173,31 @@ export function Scene() {
     const animate = () => {
       rafId = requestAnimationFrame(animate);
       if (isModalOpenRef.current) return;
-      const focus = spinRef.current;
-      if (focus?.active) {
+      const transition = transitionRef.current;
+      if (transition?.active) {
         const progress = Math.min(
-          (performance.now() - focus.start) / focus.duration,
+          (performance.now() - transition.start) / transition.duration,
           1,
         );
         const t = easeInOutCubic(progress);
         const radius =
-          focus.startRadius + (focus.radius - focus.startRadius) * t;
-        const phi = focus.startPhi + (focus.phi - focus.startPhi) * t;
-        const theta = focus.startTheta + focus.deltaTheta * t;
-        setOrbitPosition(camera, focus.center, radius, phi, theta);
+          transition.startRadius +
+          (transition.radius - transition.startRadius) * t;
+        const phi =
+          transition.startPhi + (transition.phi - transition.startPhi) * t;
+        const theta = transition.startTheta + transition.deltaTheta * t;
+        setOrbitPosition(camera, transition.center, radius, phi, theta);
+        if (transition.startLookAt && transition.endLookAt) {
+          camera.lookAt(
+            new THREE.Vector3().lerpVectors(
+              transition.startLookAt,
+              transition.endLookAt,
+              t,
+            ),
+          );
+        }
         if (progress >= 1) {
-          focus.active = false;
+          transition.active = false;
         }
       } else {
         controls.update();
@@ -167,7 +226,13 @@ export function Scene() {
   useEffect(() => {
     const controls = controlsRef.current;
     if (!controls) return;
-    controls.target.set(lookingAt.position.x, 0, lookingAt.position.z);
+    // When focused, the target is the monument; when relaxed near a monument
+    // (after exiting), keep it anchored on that monument; otherwise (the
+    // overview) target the village centre.
+    const anchor = lookingAt.status
+      ? lookingAt.position
+      : (exitAnchorRef.current ?? { x: 0, y: 0, z: 0 });
+    controls.target.set(anchor.x, 0, anchor.z);
     controls.maxPolarAngle = lookingAt.controls.maxPolarAngle;
     controls.minPolarAngle = lookingAt.controls.minPolarAngle;
     controls.minDistance = lookingAt.controls.minDistance;
@@ -177,14 +242,8 @@ export function Scene() {
     controls.dampingFactor = lookingAt.controls.dampingFactor;
     controls.screenSpacePanning = lookingAt.controls.screenSpacePanning;
     controls.rotateSpeed = lookingAt.controls.rotateSpeed;
-    // When no monument is focused, pull the camera back to the elevated
-    // overview of the whole village.
-    if (!lookingAt.status) {
-      const camera = cameraRef.current;
-      if (camera) {
-        camera.position.set(HOME_POSITION.x, HOME_POSITION.y, HOME_POSITION.z);
-      }
-    }
+    // The camera position is animated by the focus/exit transitions in the
+    // lookingAt effect below, so we don't snap it here.
   }, [lookingAt]);
 
   useEffect(() => {
@@ -200,44 +259,76 @@ export function Scene() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [description.status, lookingAt.status, hideDescription, dontLook]);
 
-  // When a monument is focused, place the camera at the same 20° elevation used
-  // by the home view and play a short orbital spin so the monument appears to
-  // move. The spin triggers once per focus key (name + position): the position
+  // When a monument is focused, fly the camera to it at the same ~20° elevation
+  // used by the home view and play a short orbital spin so the monument appears
+  // to move. The focus triggers once per key (name + position): the position
   // refresh after models load updates the key the first time, and repeats are
   // skipped. If the position is still the default (models not loaded yet), we
-  // wait for the refresh before spinning.
+  // wait for the refresh before flying. When the focus is cleared (clicking
+  // empty space or pressing Escape), the camera orbits back around the village
+  // centre to the opening overview.
   useEffect(() => {
+    const camera = cameraRef.current;
+    const controls = controlsRef.current;
+
     if (!lookingAt.status) {
+      const hadFocus = lastFocusRef.current;
+      const monumentCenter = exitAnchorRef.current;
       lastFocusRef.current = null;
-      spinRef.current = null;
+      exitAnchorRef.current = null;
+      if (hadFocus && camera && !isModalOpenRef.current && monumentCenter) {
+        // No modal is open, so the return is visible: orbit the camera back
+        // around the village centre to the opening distance/elevation, but
+        // stop at the azimuth of the monument just viewed so it stays in the
+        // foreground with the village behind it. The view turns from the
+        // monument to the centre as it settles.
+        const offset = new THREE.Vector3().subVectors(
+          camera.position,
+          HOME_CENTER,
+        );
+        const spherical = new THREE.Spherical().setFromVector3(offset);
+        const monumentTheta = Math.atan2(monumentCenter.x, monumentCenter.z);
+        const deltaTheta = shortestAngle(spherical.theta, monumentTheta);
+        if (controls) controls.target.set(0, 0, 0);
+        transitionRef.current = buildOrbitTransition(
+          camera,
+          HOME_CENTER,
+          HOME_RADIUS,
+          HOME_PHI,
+          deltaTheta,
+          1200,
+          monumentCenter,
+          HOME_CENTER,
+        );
+      } else if (hadFocus && camera) {
+        // A modal (e.g. the project info page) covers the scene, so snap to
+        // the overview rather than animating invisibly.
+        if (controls) controls.target.set(0, 0, 0);
+        camera.position.set(HOME_POSITION.x, HOME_POSITION.y, HOME_POSITION.z);
+      } else {
+        transitionRef.current = null;
+      }
       return;
     }
+
     const pos = lookingAt.position;
     if (pos.x === 0 && pos.z === 0) return;
     const key = `${lookingAt.name}:${pos.x},${pos.z}`;
     if (lastFocusRef.current === key) return;
     lastFocusRef.current = key;
 
-    const camera = cameraRef.current;
-    const controls = controlsRef.current;
     if (!camera || !controls) return;
 
     const center = new THREE.Vector3(pos.x, 0, pos.z);
-    const offset = new THREE.Vector3().subVectors(camera.position, center);
-    const spherical = new THREE.Spherical().setFromVector3(offset);
-
-    spinRef.current = {
-      active: true,
-      start: performance.now(),
-      duration: 1600,
+    exitAnchorRef.current = center;
+    transitionRef.current = buildOrbitTransition(
+      camera,
       center,
-      radius: 8,
-      phi: 70 * Math.PI / 180, // 20° above horizontal
-      startRadius: spherical.radius,
-      startPhi: spherical.phi,
-      startTheta: spherical.theta,
-      deltaTheta: 0.6, // ~34° initial spin
-    };
+      8,
+      70 * Math.PI / 180, // 20° above horizontal
+      0.6, // ~34° initial spin
+      1600,
+    );
   }, [lookingAt]);
 
   const handlePointerDown = event => {
@@ -280,7 +371,10 @@ export function Scene() {
         lookAt(modelId);
       }
     } else {
-      dontLook();
+      // Clicking empty space exits the focused monument back to the overview.
+      if (lookingAt.status) {
+        dontLook();
+      }
     }
   };
 
