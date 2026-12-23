@@ -7,7 +7,7 @@ import styles from '../styles/MonumentNav.module.css';
 const NAV_IDS = ['fabbrica', 'cimitero', 'case', 'chiesa', 'casaMedico'];
 
 export function MonumentNav() {
-  const { language, showDescription } = useApp();
+  const { language, lookAt } = useApp();
 
   return (
     <nav className={styles.nav} aria-label="Monumenti">
@@ -19,7 +19,7 @@ export function MonumentNav() {
             key={id}
             type="button"
             className={styles.item}
-            onClick={() => showDescription(id)}
+            onClick={() => lookAt(id)}
           >
             {localized.title}
           </button>

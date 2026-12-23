@@ -42,6 +42,15 @@ export function InfoPage({ language }) {
   return (
     <div>
       <h1 className={styles.crespiLogo}>crespi</h1>
+      <div className={styles.intro}>
+        <h2>Crespi d&apos;Adda</h2>
+        <p>
+          Il villaggio operaio di Crespi d&apos;Adda, in provincia di Bergamo,
+          è un sito patrimonio dell&apos;Umanità UNESCO dal 1995. Esplora la
+          fabbrica, il cimitero monumentale, la chiesa e le case operaie con
+          modelli 3D e fotografie a 360°.
+        </p>
+      </div>
       <div className={descStyles.padded}>
         {INFO_SLIDES.map(slide => (
           <div key={slide.title} className={styles.slide}>

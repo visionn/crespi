@@ -10,6 +10,28 @@ import styles from '../styles/Scene.module.css';
 
 const TAP_MAX_DISTANCE_PX = 6;
 
+// Home overview camera: slightly elevated (≈20° above horizontal), oriented
+// toward the church (chiesa) so it is prominent in the opening view, and pulled
+// back a little so more of the village is visible around it.
+const HOME_POSITION = { x: 12.2, y: 6.8, z: -14.3 };
+
+function easeInOutCubic(t) {
+  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+}
+
+// Position the camera on an orbit around a monument centre at a given radius,
+// elevation (phi) and azimuth (theta). Used to animate the smooth fly-in and
+// small initial spin when a monument is focused.
+function setOrbitPosition(camera, center, radius, phi, theta) {
+  const sinPhi = Math.sin(phi);
+  camera.position.set(
+    center.x + radius * sinPhi * Math.sin(theta),
+    center.y + radius * Math.cos(phi),
+    center.z + radius * sinPhi * Math.cos(theta),
+  );
+  camera.lookAt(center);
+}
+
 export function Scene() {
   const {
     loading,
@@ -31,6 +53,8 @@ export function Scene() {
   const eggTimerRef = useRef(null);
   const isModalOpenRef = useRef(description.status);
   const loadingRef = useRef(loading);
+  const spinRef = useRef(null);
+  const lastFocusRef = useRef(null);
 
   const [easterEgg, setEasterEgg] = useState(false);
 
@@ -59,7 +83,7 @@ export function Scene() {
       0.1,
       1000,
     );
-    camera.position.set(0, 0, -200);
+    camera.position.set(HOME_POSITION.x, HOME_POSITION.y, HOME_POSITION.z);
     scene.add(camera);
     cameraRef.current = camera;
 
@@ -101,7 +125,24 @@ export function Scene() {
     const animate = () => {
       rafId = requestAnimationFrame(animate);
       if (isModalOpenRef.current) return;
-      controls.update();
+      const focus = spinRef.current;
+      if (focus?.active) {
+        const progress = Math.min(
+          (performance.now() - focus.start) / focus.duration,
+          1,
+        );
+        const t = easeInOutCubic(progress);
+        const radius =
+          focus.startRadius + (focus.radius - focus.startRadius) * t;
+        const phi = focus.startPhi + (focus.phi - focus.startPhi) * t;
+        const theta = focus.startTheta + focus.deltaTheta * t;
+        setOrbitPosition(camera, focus.center, radius, phi, theta);
+        if (progress >= 1) {
+          focus.active = false;
+        }
+      } else {
+        controls.update();
+      }
       renderer.render(scene, camera);
     };
     animate();
@@ -136,6 +177,14 @@ export function Scene() {
     controls.dampingFactor = lookingAt.controls.dampingFactor;
     controls.screenSpacePanning = lookingAt.controls.screenSpacePanning;
     controls.rotateSpeed = lookingAt.controls.rotateSpeed;
+    // When no monument is focused, pull the camera back to the elevated
+    // overview of the whole village.
+    if (!lookingAt.status) {
+      const camera = cameraRef.current;
+      if (camera) {
+        camera.position.set(HOME_POSITION.x, HOME_POSITION.y, HOME_POSITION.z);
+      }
+    }
   }, [lookingAt]);
 
   useEffect(() => {
@@ -150,6 +199,46 @@ export function Scene() {
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [description.status, lookingAt.status, hideDescription, dontLook]);
+
+  // When a monument is focused, place the camera at the same 20° elevation used
+  // by the home view and play a short orbital spin so the monument appears to
+  // move. The spin triggers once per focus key (name + position): the position
+  // refresh after models load updates the key the first time, and repeats are
+  // skipped. If the position is still the default (models not loaded yet), we
+  // wait for the refresh before spinning.
+  useEffect(() => {
+    if (!lookingAt.status) {
+      lastFocusRef.current = null;
+      spinRef.current = null;
+      return;
+    }
+    const pos = lookingAt.position;
+    if (pos.x === 0 && pos.z === 0) return;
+    const key = `${lookingAt.name}:${pos.x},${pos.z}`;
+    if (lastFocusRef.current === key) return;
+    lastFocusRef.current = key;
+
+    const camera = cameraRef.current;
+    const controls = controlsRef.current;
+    if (!camera || !controls) return;
+
+    const center = new THREE.Vector3(pos.x, 0, pos.z);
+    const offset = new THREE.Vector3().subVectors(camera.position, center);
+    const spherical = new THREE.Spherical().setFromVector3(offset);
+
+    spinRef.current = {
+      active: true,
+      start: performance.now(),
+      duration: 1600,
+      center,
+      radius: 8,
+      phi: 70 * Math.PI / 180, // 20° above horizontal
+      startRadius: spherical.radius,
+      startPhi: spherical.phi,
+      startTheta: spherical.theta,
+      deltaTheta: 0.6, // ~34° initial spin
+    };
+  }, [lookingAt]);
 
   const handlePointerDown = event => {
     pointerStartRef.current = { x: event.clientX, y: event.clientY };

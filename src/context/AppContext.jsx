@@ -17,11 +17,23 @@ const SLUG_TO_KEY = Object.fromEntries(
   Object.entries(SLUGS).map(([key, slug]) => [slug, key]),
 );
 
+// Hash routes for the single-page app. The immersive scene is the "virtual
+// view"; each monument has a virtual view (#/cimitero) and an info page
+// (#/cimitero/info). The project page is #/info.
+function parseHash(hash) {
+  const parts = hash.replace(/^#\/?/, '').split('/').filter(Boolean);
+  if (parts.length === 0) return { type: 'home' };
+  const [first, second] = parts;
+  if (first === 'info') return { type: 'info' };
+  if (second === 'info') return { type: 'monumentInfo', slug: first };
+  return { type: 'monument', slug: first };
+}
+
 const DEFAULT_CONTROLS = {
   maxPolarAngle: Math.PI / 2,
-  minPolarAngle: Math.PI / 2.5,
+  minPolarAngle: Math.PI / 3,
   minDistance: 19,
-  maxDistance: 19,
+  maxDistance: 24,
   enablePan: false,
   enableDamping: true,
   dampingFactor: 0.08,
@@ -143,26 +155,26 @@ export function AppProvider({ children }) {
     positions => dispatch({ type: 'SET_MODEL_POSITIONS', payload: positions }),
     [],
   );
+  const setHash = useCallback(h => {
+    if (window.location.hash !== h) {
+      window.location.hash = h;
+    }
+  }, []);
+
   const lookAt = useCallback(
-    id => dispatch({ type: 'LOOKING_AT', payload: id }),
-    [],
-  );
-  const dontLook = useCallback(() => dispatch({ type: 'DONT_LOOK' }), []);
-  const showDescription = useCallback(
     id => {
-      dispatch({ type: 'SHOW_DESCRIPTION', payload: id });
+      if (id === 'info') return;
+      dispatch({ type: 'LOOKING_AT', payload: id });
       const slug = SLUGS[id];
-      if (slug && window.location.hash !== `#/${slug}`) {
-        window.location.hash = `#/${slug}`;
-      }
+      if (slug) setHash(`#/${slug}`);
     },
-    [],
+    [setHash],
   );
-  const hideDescription = useCallback(() => {
-    dispatch({ type: 'HIDE_DESCRIPTION' });
+  const dontLook = useCallback(() => {
+    dispatch({ type: 'DONT_LOOK' });
+    // Return to the home virtual view and drop the route without adding a
+    // history entry, so the back button does not re-open the monument.
     if (window.location.hash) {
-      // Remove the hash without adding a history entry, so the back button
-      // does not re-open the document after it was closed.
       history.replaceState(
         null,
         '',
@@ -170,24 +182,87 @@ export function AppProvider({ children }) {
       );
     }
   }, []);
+  const showDescription = useCallback(
+    id => {
+      dispatch({ type: 'SHOW_DESCRIPTION', payload: id });
+      if (id === 'info') {
+        setHash('#/info');
+      } else {
+        const slug = SLUGS[id];
+        if (slug) setHash(`#/${slug}/info`);
+      }
+    },
+    [setHash],
+  );
+  const hideDescription = useCallback(() => {
+    dispatch({ type: 'HIDE_DESCRIPTION' });
+    const route = parseHash(window.location.hash);
+    if (route.type === 'monumentInfo') {
+      // Close the info page and return to the monument's virtual view.
+      setHash(`#/${route.slug}`);
+    } else if (route.type === 'info') {
+      // Close the project page and drop the route.
+      if (window.location.hash) {
+        history.replaceState(
+          null,
+          '',
+          window.location.pathname + window.location.search,
+        );
+      }
+    }
+  }, [setHash]);
 
-  // Keep the open document in sync with the URL hash. This makes the address
-  // bar reflect the document, and lets the back/forward buttons and any
-  // hash links (e.g. from the monument navigation) open or close it.
+  // The URL hash is the source of truth for the current route. Parse it and
+  // drive the app state (virtual view / info page) so deep links, the back
+  // and forward buttons and any hash link all behave consistently.
   useEffect(() => {
     const applyHash = () => {
-      const slug = window.location.hash.replace(/^#\//, '');
-      const key = SLUG_TO_KEY[slug];
-      if (key) {
-        dispatch({ type: 'SHOW_DESCRIPTION', payload: key });
-      } else {
-        dispatch({ type: 'HIDE_DESCRIPTION' });
+      const route = parseHash(window.location.hash);
+      const key = route.slug ? SLUG_TO_KEY[route.slug] : null;
+      switch (route.type) {
+        case 'home':
+          dispatch({ type: 'DONT_LOOK' });
+          dispatch({ type: 'HIDE_DESCRIPTION' });
+          break;
+        case 'monument':
+          if (key) {
+            dispatch({ type: 'LOOKING_AT', payload: key });
+          } else {
+            dispatch({ type: 'DONT_LOOK' });
+          }
+          dispatch({ type: 'HIDE_DESCRIPTION' });
+          break;
+        case 'monumentInfo':
+          if (key) {
+            dispatch({ type: 'LOOKING_AT', payload: key });
+            dispatch({ type: 'SHOW_DESCRIPTION', payload: key });
+          } else {
+            dispatch({ type: 'DONT_LOOK' });
+            dispatch({ type: 'HIDE_DESCRIPTION' });
+          }
+          break;
+        case 'info':
+          dispatch({ type: 'DONT_LOOK' });
+          dispatch({ type: 'SHOW_DESCRIPTION', payload: 'info' });
+          break;
+        default:
+          break;
       }
     };
     applyHash();
     window.addEventListener('hashchange', applyHash);
     return () => window.removeEventListener('hashchange', applyHash);
   }, []);
+
+  // On a deep link to a monument, the 3D models may not be loaded yet, so the
+  // camera target would default to the origin. Re-apply the lookAt once the
+  // monument's position is known.
+  const { modelPositions, lookingAt } = state;
+  useEffect(() => {
+    if (lookingAt.status && lookingAt.name && modelPositions[lookingAt.name]) {
+      dispatch({ type: 'LOOKING_AT', payload: lookingAt.name });
+    }
+  }, [modelPositions, lookingAt.name, lookingAt.status]);
 
   const value = useMemo(
     () => ({

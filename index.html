@@ -80,32 +80,8 @@
 
     <style>
       /* Overlay UI for the immersive home page. The 3D canvas fills the
-         viewport; these elements sit on top so the page still exposes
-         keyword-rich, crawlable text and internal links. */
-      .seo-hero {
-        position: fixed;
-        left: 0;
-        right: 0;
-        top: 5.25rem;
-        z-index: 6;
-        text-align: center;
-        padding: 0 1.25rem;
-        pointer-events: none;
-        color: #1f2937;
-      }
-      .seo-hero h1 {
-        margin: 0 0 0.35rem;
-        font-size: clamp(1.6rem, 5vw, 2.6rem);
-        font-weight: 800;
-        letter-spacing: -0.02em;
-        line-height: 1.1;
-      }
-      .seo-hero p {
-        margin: 0 auto;
-        max-width: 34rem;
-        font-size: 1rem;
-        color: #374151;
-      }
+         viewport; the noscript fallback exposes keyword-rich, crawlable text
+         and internal links for crawlers that do not run JavaScript. */
       .seo-noscript {
         padding: 4rem 1.25rem;
         text-align: center;
@@ -151,11 +127,6 @@
         <a href="https://visionn.github.io/crespi/monumenti/casa-del-medico/">Casa del Medico</a>
       </div>
     </noscript>
-
-    <section class="seo-hero" aria-label="Crespi d'Adda">
-      <h1>Crespi d'Adda</h1>
-      <p>Villaggio operaio patrimonio UNESCO · Esplora la fabbrica, il cimitero, la chiesa e le case in realtà virtuale.</p>
-    </section>
 
     <script type="module" src="/src/main.jsx"></script>
   </body>
