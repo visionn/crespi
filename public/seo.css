@@ -1,0 +1,326 @@
+/* Shared stylesheet for the static, crawlable SEO pages of crespi.
+   These pages are plain HTML (no JavaScript) so search engines can read
+   the content directly. The visual language matches the immersive 3D app:
+   warm paper background, rounded "soft edge" cards, and the yellow→pink
+   gradient accent. */
+
+:root {
+  --paper: #fcfaf6;
+  --ink: #1f2937;
+  --muted: #374151;
+  --soft: #6b7280;
+  --accent-yellow: #fbda61;
+  --accent-pink: #ff5acd;
+  --line: rgba(31, 41, 55, 0.1);
+  --shadow: 0 16px 40px rgba(15, 23, 42, 0.1);
+  --radius: 1.5rem;
+  --max: 48rem;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: 'Helvetica Neue', Helvetica, -apple-system, BlinkMacSystemFont,
+    'Segoe UI', Arial, sans-serif;
+  color: var(--ink);
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(circle at 14% 12%, rgba(251, 218, 97, 0.14), transparent 42%),
+    radial-gradient(circle at 88% 86%, rgba(255, 90, 205, 0.1), transparent 46%),
+    radial-gradient(rgba(31, 41, 55, 0.06) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 24px 24px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  line-height: 1.72;
+}
+
+a {
+  color: inherit;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+.container {
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: 0 1.25rem;
+}
+
+/* --- Header --- */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  background: rgba(252, 250, 246, 0.82);
+  border-bottom: 1px solid var(--line);
+}
+
+.site-header__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem 1.25rem;
+  max-width: 64rem;
+  margin: 0 auto;
+}
+
+.brand {
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  text-decoration: none;
+  background-image: linear-gradient(135deg, #e0a90a 0%, #e0339f 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+.lang {
+  display: inline-flex;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.lang a {
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.lang a:hover {
+  background: rgba(251, 218, 97, 0.28);
+}
+
+.lang a[aria-current='true'] {
+  background-image: linear-gradient(135deg, var(--accent-yellow) 0%, var(--accent-pink) 100%);
+  color: #fff;
+  border-color: transparent;
+}
+
+/* --- Breadcrumb --- */
+.breadcrumb {
+  font-size: 0.85rem;
+  color: var(--soft);
+  padding: 1.4rem 0 0;
+}
+
+.breadcrumb ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.breadcrumb li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.breadcrumb li + li::before {
+  content: '›';
+  color: var(--soft);
+}
+
+.breadcrumb a {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.breadcrumb a:hover {
+  text-decoration: underline;
+}
+
+/* --- Hero / title --- */
+.hero {
+  padding: 1.4rem 0 0.5rem;
+}
+
+.hero__eyebrow {
+  display: inline-block;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--accent-pink);
+  margin: 0 0 0.6rem;
+}
+
+h1 {
+  margin: 0 0 0.9rem;
+  font-size: clamp(1.9rem, 5.5vw, 2.7rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.lead {
+  font-size: 1.1rem;
+  color: var(--muted);
+  margin: 0;
+  max-width: 40rem;
+}
+
+/* --- Figure / hero image --- */
+.figure {
+  margin: 1.6rem 0 2rem;
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+
+.figure img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+/* --- Article body --- */
+.article {
+  font-size: 1.125rem;
+  color: var(--muted);
+  max-width: var(--max);
+}
+
+.article p {
+  margin: 1.25rem 0;
+}
+
+.article strong {
+  color: var(--ink);
+}
+
+.article h2 {
+  color: var(--ink);
+  font-size: 1.5rem;
+  margin: 2.2rem 0 0.75rem;
+  letter-spacing: -0.01em;
+}
+
+/* --- Other monuments nav --- */
+.monuments {
+  margin: 3rem 0 1rem;
+  padding: 1.5rem;
+  border-radius: var(--radius);
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+
+.monuments__title {
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--soft);
+  margin: 0 0 1rem;
+}
+
+.monuments__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  gap: 0.75rem;
+}
+
+.monuments__grid a {
+  display: block;
+  text-decoration: none;
+  padding: 0.85rem 1rem;
+  border-radius: 1rem;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  font-weight: 600;
+  color: var(--ink);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.2s ease;
+}
+
+.monuments__grid a:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent-pink);
+}
+
+.home-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  gap: 0.75rem;
+}
+
+.home-list a {
+  display: block;
+  text-decoration: none;
+  padding: 0.85rem 1rem;
+  border-radius: 1rem;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  font-weight: 600;
+  color: var(--ink);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.2s ease;
+}
+
+.home-list a:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent-pink);
+}
+
+/* --- Footer --- */
+.site-footer {
+  margin-top: 4rem;
+  padding: 2.2rem 1.25rem 2.6rem;
+  border-top: 1px solid var(--line);
+  color: var(--soft);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.site-footer a {
+  color: var(--muted);
+}
+
+/* --- CTA button --- */
+.cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  padding: 0.85rem 1.4rem;
+  border-radius: 999px;
+  background-image: linear-gradient(135deg, var(--accent-yellow) 0%, var(--accent-pink) 100%);
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 10px 25px rgba(255, 90, 205, 0.3), 0 4px 10px rgba(15, 23, 42, 0.1);
+}
+
+.cta:hover {
+  transform: translateY(-1px);
+}

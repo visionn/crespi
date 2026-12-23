@@ -1,7 +1,21 @@
-import { createContext, useCallback, useContext, useMemo, useReducer } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useReducer } from 'react';
 import { config } from '../configuration/config';
 
 const DEFAULT_POSITION = { x: 0, y: 0, z: 0 };
+
+// Map monument config keys to the URL slugs used by the static SEO pages so
+// that opening a document also updates the address bar (e.g. #/fabbrica).
+const SLUGS = {
+  fabbrica: 'fabbrica',
+  cimitero: 'cimitero',
+  case: 'case',
+  chiesa: 'chiesa',
+  casaMedico: 'casa-del-medico',
+  info: 'info',
+};
+const SLUG_TO_KEY = Object.fromEntries(
+  Object.entries(SLUGS).map(([key, slug]) => [slug, key]),
+);
 
 const DEFAULT_CONTROLS = {
   maxPolarAngle: Math.PI / 2,
@@ -15,6 +29,7 @@ const DEFAULT_CONTROLS = {
   rotateSpeed: 0.85,
 };
 
+// English mode is currently disabled, so the interface is always Italian.
 const initialState = {
   loading: true,
   language: 'ita',
@@ -87,6 +102,7 @@ function appReducer(state, action) {
       const id = action.payload;
       const entry = config[id];
       if (!entry?.text) return state;
+      if (state.description.status && state.description.name === id) return state;
       const localized = entry.text[state.language] ?? entry.text.ita;
       return {
         ...state,
@@ -133,13 +149,45 @@ export function AppProvider({ children }) {
   );
   const dontLook = useCallback(() => dispatch({ type: 'DONT_LOOK' }), []);
   const showDescription = useCallback(
-    id => dispatch({ type: 'SHOW_DESCRIPTION', payload: id }),
+    id => {
+      dispatch({ type: 'SHOW_DESCRIPTION', payload: id });
+      const slug = SLUGS[id];
+      if (slug && window.location.hash !== `#/${slug}`) {
+        window.location.hash = `#/${slug}`;
+      }
+    },
     [],
   );
-  const hideDescription = useCallback(
-    () => dispatch({ type: 'HIDE_DESCRIPTION' }),
-    [],
-  );
+  const hideDescription = useCallback(() => {
+    dispatch({ type: 'HIDE_DESCRIPTION' });
+    if (window.location.hash) {
+      // Remove the hash without adding a history entry, so the back button
+      // does not re-open the document after it was closed.
+      history.replaceState(
+        null,
+        '',
+        window.location.pathname + window.location.search,
+      );
+    }
+  }, []);
+
+  // Keep the open document in sync with the URL hash. This makes the address
+  // bar reflect the document, and lets the back/forward buttons and any
+  // hash links (e.g. from the monument navigation) open or close it.
+  useEffect(() => {
+    const applyHash = () => {
+      const slug = window.location.hash.replace(/^#\//, '');
+      const key = SLUG_TO_KEY[slug];
+      if (key) {
+        dispatch({ type: 'SHOW_DESCRIPTION', payload: key });
+      } else {
+        dispatch({ type: 'HIDE_DESCRIPTION' });
+      }
+    };
+    applyHash();
+    window.addEventListener('hashchange', applyHash);
+    return () => window.removeEventListener('hashchange', applyHash);
+  }, []);
 
   const value = useMemo(
     () => ({

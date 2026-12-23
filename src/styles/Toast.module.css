@@ -14,7 +14,7 @@
   max-width: 34rem;
   margin: 0 auto;
   padding: 1.15rem 1.75rem 1.25rem;
-  bottom: 1.5rem;
+  bottom: calc(4.5rem + env(safe-area-inset-bottom));
   left: 1.25rem;
   right: 1.25rem;
   cursor: pointer;
